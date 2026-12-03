@@ -13,6 +13,21 @@ export interface Boutique {
   monnaie?: string // texte de la monnaie, si on veut autre chose que celle du pays
   configureeLe: string // date de fin de la configuration
   derniereSauvegarde?: string // date du dernier fichier de sauvegarde téléchargé
+  // Profils (patron, caissier). Désactivés tant que le patron ne les active pas dans Réglages.
+  profilsActifs?: boolean
+  verrouMinutes?: number // verrouillage après X minutes sans utilisation (0 = jamais)
+  secoursHash?: string // code de secours du patron (empreinte, jamais le code lui-même)
+  secoursSel?: string
+}
+
+// Une personne qui utilise l'application. Le PIN n'est jamais enregistré : seulement son empreinte.
+export interface Profil {
+  id: string
+  nom: string
+  role: 'patron' | 'caissier'
+  pinHash: string
+  sel: string
+  actif: boolean // un caissier parti est désactivé, pas supprimé (ses tickets le citent)
 }
 
 export interface Categorie {
@@ -70,6 +85,8 @@ export interface Vente {
   // contre-ticket (montants et quantités négatifs) qui pointe vers elle.
   annuleVenteId?: string // rempli seulement sur un contre-ticket (annulation complète)
   retourVenteId?: string // rempli seulement sur un ticket de retour (une partie des articles rapportés)
+  vendeurId?: string // la personne connectée qui a fait le ticket (si les profils sont actifs)
+  vendeurNom?: string // son nom, copié au moment du ticket
 }
 
 // Valeurs figées : prix, coût et catégorie sont copiés au moment de la vente.

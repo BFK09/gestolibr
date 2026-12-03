@@ -5,11 +5,12 @@ import ModesPaiement from './ModesPaiement'
 import Reinitialiser from './Reinitialiser'
 import Affichage from './Affichage'
 import Signature from '../navigation/Signature'
+import Profils from './Profils'
 import { db, nouvelId } from '../db/base'
 
-type Section = 'identite' | 'affichage' | 'categories' | 'modes' | 'fournisseurs' | 'reinitialiser'
+type Section = 'identite' | 'profils' | 'affichage' | 'categories' | 'modes' | 'fournisseurs' | 'reinitialiser'
 const NOMS: Record<Section, string> = {
-  identite: 'Librairie', affichage: 'Affichage', categories: 'Catégories', modes: 'Modes de paiement', fournisseurs: 'Fournisseurs', reinitialiser: 'Réinitialiser',
+  identite: 'Librairie', profils: 'Profils', affichage: 'Affichage', categories: 'Catégories', modes: 'Modes de paiement', fournisseurs: 'Fournisseurs', reinitialiser: 'Réinitialiser',
 }
 
 // Écran Paramètres : tout ce qu'on règle une fois et qu'on modifie rarement.
@@ -24,6 +25,7 @@ export default function Parametres() {
         ))}
       </div>
       {section === 'identite' && <Identite />}
+      {section === 'profils' && <Profils />}
       {section === 'affichage' && <Affichage />}
       {section === 'categories' && (
         <ListeSimple

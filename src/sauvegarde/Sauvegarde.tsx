@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/base'
+import { useDroits } from '../profils/session'
 import { lireSauvegarde, restaurerBase, telechargerSauvegarde, type FichierSauvegarde } from '../db/sauvegarde'
 
 // Écran Sauvegarde : enregistrer toute la base dans un fichier, ou la recharger depuis un fichier.
 export default function Sauvegarde() {
+  // Restaurer remplace toutes les données : réservé au patron.
+  const { patron } = useDroits()
   const [message, setMessage] = useState('')
   const [erreur, setErreur] = useState('')
   const [aRestaurer, setARestaurer] = useState<FichierSauvegarde | null>(null)
@@ -80,7 +83,7 @@ export default function Sauvegarde() {
         </div>
       </div>
 
-      <div className="carte">
+      {patron && <div className="carte">
         <strong>Restaurer</strong>
         <p className="info">Recharge un fichier de sauvegarde, par exemple sur un nouveau téléphone. Les données actuelles seront remplacées.</p>
         <input ref={choixFichier} type="file" accept=".json,application/json" onChange={choisir} hidden />
@@ -104,7 +107,7 @@ export default function Sauvegarde() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </section>
   )
 }

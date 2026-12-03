@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   Achat, Article, Boutique, Categorie, Client, Encaissement, Fournisseur, Inventaire,
   LigneAchat, LigneInventaire, LigneListeScolaire, LigneVente, ListeScolaire,
-  ModePaiement, MouvementStock, Vente,
+  ModePaiement, MouvementStock, Profil, Vente,
 } from './types'
 import { chargerDonneesDeDepart } from './depart'
 
@@ -25,6 +25,7 @@ export class BaseLibrairie extends Dexie {
   lignesInventaire!: EntityTable<LigneInventaire, 'id'>
   listesScolaires!: EntityTable<ListeScolaire, 'id'>
   lignesListeScolaire!: EntityTable<LigneListeScolaire, 'id'>
+  profils!: EntityTable<Profil, 'id'>
 
   constructor() {
     super('librairie')
@@ -75,6 +76,12 @@ export class BaseLibrairie extends Dexie {
 
     // Version 5 : chaque article peut avoir un code-barres, pour le retrouver en scannant.
     this.version(5).stores({ articles: 'id, &code, codeBarre, designation, categorieId, fournisseurId' })
+
+    // Version 6 : les profils (patron, caissier) et le vendeur de chaque ticket.
+    this.version(6).stores({
+      profils: 'id, nom',
+      ventes: 'id, &numero, date, clientId, annuleVenteId, retourVenteId, vendeurId',
+    })
 
     // "populate" ne s'exécute qu'une fois : à la toute première ouverture.
     this.on('populate', () => chargerDonneesDeDepart(this))

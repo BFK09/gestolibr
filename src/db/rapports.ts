@@ -106,6 +106,7 @@ export interface LigneRapportVente {
   quantite: number
   montant: number
   cout: number
+  vendeur: string // la personne qui a fait le ticket ('' si les profils n'étaient pas actifs)
 }
 
 export async function rapportVentes(debut: string, fin: string) {
@@ -130,6 +131,7 @@ export async function rapportVentes(debut: string, fin: string) {
       quantite: l.quantite,
       montant: l.quantite * l.prixUnitaire,
       cout: l.quantite * l.coutUnitaire,
+      vendeur: v.vendeurNom ?? '',
     }
   }).sort((a, b) => a.date.localeCompare(b.date) || a.numero - b.numero)
 
@@ -137,6 +139,8 @@ export async function rapportVentes(debut: string, fin: string) {
   return {
     detail,
     tickets: ventes.filter((v) => !v.annuleVenteId && !v.retourVenteId && !annulees.has(v.id)).length,
+    // Les tickets valides avec leur vendeur, pour les compter par vendeur.
+    ticketsVendeurs: ventes.filter((v) => !v.annuleVenteId && !v.retourVenteId && !annulees.has(v.id)).map((v) => v.vendeurNom ?? ''),
     parMode: modes.map((m) => ({ nom: m.nom, montant: encaissements.filter((e) => e.modePaiementId === m.id).reduce((s, e) => s + e.montant, 0) }))
       .filter((m) => m.montant !== 0),
   }

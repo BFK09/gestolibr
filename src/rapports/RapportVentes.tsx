@@ -7,11 +7,12 @@ import { sansAccents } from '../outils/texte'
 import { BoutonPdf } from './Rapports'
 import { bornesPeriode, jourLocal, libellePeriode, NOMS_PERIODES, type Periode } from './periodes'
 
-type Regroupement = 'article' | 'categorie' | 'jour' | 'detail'
+type Regroupement = 'article' | 'categorie' | 'jour' | 'vendeur' | 'detail'
 const NOMS_REGROUPEMENTS: Record<Regroupement, string> = {
   article: 'Par article',
   categorie: 'Par catégorie',
   jour: 'Par jour',
+  vendeur: 'Par vendeur',
   detail: 'Ligne par ligne',
 }
 
@@ -28,6 +29,7 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
   const [regroupement, setRegroupement] = useState<Regroupement>('article')
   const [categorieId, setCategorieId] = useState('')
   const [recherche, setRecherche] = useState('')
+  const [vendeur, setVendeur] = useState('') // '' = tous
 
   const [debut, fin] = bornesPeriode(periode, du, au)
   const r = useLiveQuery(() => rapportVentes(debut, fin), [debut, fin])
@@ -35,14 +37,18 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
   if (!r || !categories) return <p>Chargement…</p>
 
   const nomCategorie = new Map(categories.map((c) => [c.id, c.nom]))
+  // Les vendeurs n'apparaissent que si des tickets ont été faits avec les profils actifs.
+  const vendeurs = [...new Set(r.detail.map((l) => l.vendeur).filter(Boolean))].sort()
   const texte = sansAccents(recherche.trim())
   const lignes = r.detail.filter((l) =>
     (!categorieId || l.categorieId === categorieId) &&
+    (!vendeur || l.vendeur === vendeur) &&
     (!texte || sansAccents(`${l.code} ${l.designation}`).includes(texte)))
 
   const cleDe = (l: LigneRapportVente): [string, string] =>
     regroupement === 'article' ? [l.articleId, `${l.code} ${l.designation}`]
       : regroupement === 'categorie' ? [l.categorieId, nomCategorie.get(l.categorieId) ?? '—']
+        : regroupement === 'vendeur' ? [l.vendeur, l.vendeur || 'Sans profil']
         : [jourLocal(new Date(l.date)), new Date(l.date).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })]
 
   const groupes = new Map<string, Groupe>()
@@ -65,6 +71,7 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
 
   const filtres = [
     categorieId && `catégorie : ${nomCategorie.get(categorieId)}`,
+    vendeur && `vendeur : ${vendeur}`,
     texte && `recherche : « ${recherche.trim()} »`,
   ].filter(Boolean).join(' · ')
 
@@ -76,20 +83,20 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
       largeurs: [40, 12, 16, 16, 16, 10],
       lignes: [
         ...entete,
-        [regroupement === 'article' ? 'Article' : regroupement === 'categorie' ? 'Catégorie' : 'Jour', 'Quantité', "Chiffre d'affaires", 'Coût', 'Marge', 'Marge %'],
+        [regroupement === 'article' ? 'Article' : regroupement === 'categorie' ? 'Catégorie' : regroupement === 'vendeur' ? 'Vendeur' : 'Jour', 'Quantité', "Chiffre d'affaires", 'Coût', 'Marge', 'Marge %'],
         ...liste.map((g) => [g.libelle, g.quantite, g.montant, g.cout, g.montant - g.cout, g.montant ? Math.round(((g.montant - g.cout) / g.montant) * 1000) / 10 : null]),
         ['TOTAL', total.quantite, total.montant, total.cout, total.montant - total.cout, total.montant ? Math.round(((total.montant - total.cout) / total.montant) * 1000) / 10 : null],
       ],
     }]
     const detail = {
       nom: 'Détail',
-      largeurs: [12, 7, 10, 12, 12, 34, 22, 10, 14, 14, 14],
+      largeurs: [12, 7, 10, 12, 12, 34, 22, 10, 14, 14, 14, 18],
       lignes: [
         ...entete,
-        ['Date', 'Heure', 'Ticket', 'Nature', 'Code', 'Désignation', 'Catégorie', 'Quantité', 'Montant', 'Coût', 'Marge'],
+        ['Date', 'Heure', 'Ticket', 'Nature', 'Code', 'Désignation', 'Catégorie', 'Quantité', 'Montant', 'Coût', 'Marge', 'Vendeur'],
         ...lignes.map((l) => {
           const d = new Date(l.date)
-          return [d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), l.numero, NATURES[l.nature], l.code, l.designation, nomCategorie.get(l.categorieId) ?? '', l.quantite, l.montant, l.cout, l.montant - l.cout]
+          return [d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), l.numero, NATURES[l.nature], l.code, l.designation, nomCategorie.get(l.categorieId) ?? '', l.quantite, l.montant, l.cout, l.montant - l.cout, l.vendeur]
         }),
       ],
     }
@@ -113,12 +120,18 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
         )}
         <div className="filtres">
           <select value={regroupement} onChange={(e) => setRegroupement(e.target.value as Regroupement)}>
-            {(Object.keys(NOMS_REGROUPEMENTS) as Regroupement[]).map((g) => <option key={g} value={g}>{NOMS_REGROUPEMENTS[g]}</option>)}
+            {(Object.keys(NOMS_REGROUPEMENTS) as Regroupement[]).filter((g) => g !== 'vendeur' || vendeurs.length > 0).map((g) => <option key={g} value={g}>{NOMS_REGROUPEMENTS[g]}</option>)}
           </select>
           <select value={categorieId} onChange={(e) => setCategorieId(e.target.value)}>
             <option value="">Toutes les catégories</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
           </select>
+          {vendeurs.length > 0 && (
+            <select value={vendeur} onChange={(e) => setVendeur(e.target.value)}>
+              <option value="">Tous les vendeurs</option>
+              {vendeurs.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          )}
           <input type="search" placeholder="Article (code ou nom)…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
         </div>
       </div>
@@ -135,9 +148,9 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
       <div className="resume-ventes">
         <div><small>Chiffre d'affaires</small><strong>{fcfa(total.montant)}</strong></div>
         <div><small>Marge</small><strong>{fcfa(total.montant - total.cout)}</strong><small>{pourcent(total.montant - total.cout, total.montant)}</small></div>
-        <div><small>Tickets</small><strong>{r.tickets}</strong></div>
+        <div><small>Tickets</small><strong>{vendeur ? r.ticketsVendeurs.filter((x) => x === vendeur).length : r.tickets}</strong></div>
         {rendus !== 0 && <div><small>Retours et annulations</small><strong>{fcfa(rendus)}</strong></div>}
-        {!categorieId && !texte && r.parMode.map((m) => <div key={m.nom}><small>{m.nom}</small><strong>{fcfa(m.montant)}</strong></div>)}
+        {!categorieId && !texte && !vendeur && r.parMode.map((m) => <div key={m.nom}><small>{m.nom}</small><strong>{fcfa(m.montant)}</strong></div>)}
       </div>
 
       {lignes.length === 0 ? (
@@ -164,7 +177,7 @@ export default function RapportVentes({ nomBoutique }: { nomBoutique: string }) 
       ) : (
         <div className="table-defilante">
           <table className="table-rapport">
-            <thead><tr><th>{regroupement === 'article' ? 'Article' : regroupement === 'categorie' ? 'Catégorie' : 'Jour'}</th><th className="nombre">Qté</th><th className="nombre">Chiffre d'affaires</th><th className="nombre">Coût</th><th className="nombre">Marge</th><th className="nombre">%</th></tr></thead>
+            <thead><tr><th>{regroupement === 'article' ? 'Article' : regroupement === 'categorie' ? 'Catégorie' : regroupement === 'vendeur' ? 'Vendeur' : 'Jour'}</th><th className="nombre">Qté</th><th className="nombre">Chiffre d'affaires</th><th className="nombre">Coût</th><th className="nombre">Marge</th><th className="nombre">%</th></tr></thead>
             <tbody>
               {liste.map((g) => (
                 <tr key={g.cle}>

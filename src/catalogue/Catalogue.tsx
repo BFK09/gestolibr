@@ -5,6 +5,7 @@ import { stockParArticle } from '../db/stock'
 import { fcfa } from '../outils/format'
 import { texteRecherche } from '../outils/codeBarre'
 import FicheArticle from './FicheArticle'
+import { useDroits } from '../profils/session'
 
 // Écran Catalogue : la liste des articles, avec recherche et filtres.
 export default function Catalogue() {
@@ -14,6 +15,8 @@ export default function Catalogue() {
   const [voirInactifs, setVoirInactifs] = useState(false)
   // Article ouvert dans la fiche : un id, 'nouveau', ou null (fiche fermée).
   const [ouvert, setOuvert] = useState<string | null>(null)
+  // Le caissier consulte le catalogue mais ne le modifie pas.
+  const { patron } = useDroits()
 
   const categories = useLiveQuery(() => db.categories.orderBy('nom').toArray(), [])
   const articles = useLiveQuery(() => db.articles.orderBy('code').toArray(), [])
@@ -38,9 +41,11 @@ export default function Catalogue() {
     <section>
       <div className="entete-ecran">
         <h2>Catalogue</h2>
-        <button className="principal" onClick={() => setOuvert('nouveau')}>
-          + Nouvel article
-        </button>
+        {patron && (
+          <button className="principal" onClick={() => setOuvert('nouveau')}>
+            + Nouvel article
+          </button>
+        )}
       </div>
 
       <div className="filtres">
@@ -82,7 +87,7 @@ export default function Catalogue() {
           const alerte = a.seuilAlerte !== null && stock <= a.seuilAlerte
           return (
             <li key={a.id}>
-              <button className={a.actif ? '' : 'inactif'} onClick={() => setOuvert(a.id)}>
+              <button className={a.actif ? '' : 'inactif'} onClick={() => patron && setOuvert(a.id)}>
                 <span className="code">{a.code}</span>
                 <span className="nom">
                   {a.designation}
@@ -98,7 +103,7 @@ export default function Catalogue() {
         })}
       </ul>
 
-      {ouvert && <FicheArticle articleId={ouvert} onFermer={() => setOuvert(null)} />}
+      {ouvert && patron && <FicheArticle articleId={ouvert} onFermer={() => setOuvert(null)} />}
     </section>
   )
 }
