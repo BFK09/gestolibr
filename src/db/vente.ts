@@ -1,6 +1,7 @@
 import { db, nouvelId } from './base'
 import { detteClient } from './clients'
 import { fcfa } from '../outils/format'
+import { signatureVendeur } from '../profils/session'
 
 export interface LignePanier {
   articleId: string
@@ -70,7 +71,7 @@ export async function enregistrerVente(v: NouvelleVente): Promise<string> {
       const dernier = await db.ventes.orderBy('numero').last()
       const venteId = nouvelId()
       const date = new Date().toISOString()
-      await db.ventes.add({ id: venteId, numero: (dernier?.numero ?? 0) + 1, date, clientId, total })
+      await db.ventes.add({ id: venteId, numero: (dernier?.numero ?? 0) + 1, date, clientId, total, ...signatureVendeur() })
 
       // 5. Les lignes de vente et les sorties de stock (quantité négative).
       for (const { article, quantite } of lignes) {
@@ -114,6 +115,7 @@ export async function annulerVente(venteId: string): Promise<string> {
       const contreId = nouvelId()
       const date = new Date().toISOString()
       await db.ventes.add({
+        ...signatureVendeur(),
         id: contreId, numero: (dernier?.numero ?? 0) + 1, date,
         clientId: vente.clientId, total: -vente.total, annuleVenteId: venteId,
       })
@@ -182,7 +184,7 @@ export async function retournerArticles(
       const dette = await detteClient(vente.clientId!)
       if (total > dette) throw new Error(`Le client ne doit que ${fcfa(dette)} : rembourse plutôt en espèces ou en mobile money.`)
     }
-    await db.ventes.add({ id: retourId, numero: (dernier?.numero ?? 0) + 1, date, clientId: vente.clientId, total: -total, retourVenteId: venteId })
+    await db.ventes.add({ id: retourId, numero: (dernier?.numero ?? 0) + 1, date, clientId: vente.clientId, total: -total, retourVenteId: venteId, ...signatureVendeur() })
     await db.encaissements.add({ id: nouvelId(), date, type: 'rendu', modePaiementId, montant: -total, venteId: retourId, clientId: vente.clientId })
     return retourId
   })

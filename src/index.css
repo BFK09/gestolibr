@@ -387,3 +387,38 @@ button svg { vertical-align: -4px; }
 .choix-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .choix-cartes button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; min-height: 76px; }
 .choix-cartes button.choisi { border-color: var(--bleu); background: var(--bleu-pale); color: var(--bleu); font-weight: 700; }
+
+/* ---------- Profils : écran « Qui es-tu ? », clavier PIN ---------- */
+.connexion { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: linear-gradient(160deg, #1f5f8b, #143f60); }
+.connexion-boite { width: 100%; max-width: 380px; background: var(--carte); border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; box-shadow: var(--ombre-haute); }
+.connexion-boite h1 { margin: 0; font-size: 1.2rem; }
+.connexion-logo { width: 64px; height: 64px; border-radius: 16px; }
+.connexion-question { margin: 4px 0 0; font-weight: 700; font-size: 1.05rem; }
+.connexion-profils { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: 100%; }
+.connexion-profils button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border-radius: 14px; }
+.connexion-profils small { color: var(--doux); }
+.connexion-liens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.connexion-liens button { border: none; background: none; color: var(--bleu); text-decoration: underline; min-height: 36px; }
+.connexion-boite .erreurs, .connexion-boite .succes { width: 100%; text-align: left; }
+.connexion-boite .boutons { justify-content: center; }
+.champ-pin { display: flex; flex-direction: column; align-items: center; gap: 16px; outline: none; width: 100%; }
+.champ-pin .points { display: flex; gap: 14px; }
+.champ-pin .points span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bleu); }
+.champ-pin .points span.plein { background: var(--bleu); }
+.champ-pin .pave { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+.champ-pin .pave button { height: 60px; border-radius: 16px; font-size: 1.4rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.code-secours { font-family: ui-monospace, monospace; font-size: 1.6rem; font-weight: 700; letter-spacing: 3px; background: var(--interrupteur); border-radius: 10px; padding: 10px 16px; margin: 0; text-align: center; }
+.champ-code { font-family: ui-monospace, monospace; font-size: 1.3rem; text-align: center; letter-spacing: 2px; text-transform: uppercase; width: 100%; }
+.bouton-utilisateur { margin-left: auto; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; min-height: 34px; padding: 4px 12px; font-size: 0.85rem; max-width: 45%; }
+.bouton-utilisateur span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-cote-utilisateur { margin-top: auto; }
+.liste-profils { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.liste-profils li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bord); }
+.liste-profils li > div:first-child { display: flex; flex-direction: column; }
+.liste-profils li small { color: var(--doux); }
+.liste-profils li.inactif strong { color: var(--doux); text-decoration: line-through; }
+.liste-profils .nouveau-pin { flex-basis: 100%; }
+.nouveau-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; }
+.profils { display: flex; flex-direction: column; gap: 12px; }
+.demande-patron { align-items: center; text-align: center; max-width: 360px; }
+@media (min-width: 900px) { .bouton-utilisateur { display: none; } }

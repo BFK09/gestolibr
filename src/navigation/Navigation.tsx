@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Lock, Menu, X } from 'lucide-react'
 
 const LOGO = `${import.meta.env.BASE_URL}icone.svg`
-import { ECRANS, infoEcran, PRINCIPAUX, type Ecran } from './ecrans'
+import { ECRANS, ECRANS_PATRON, infoEcran, PRINCIPAUX, type Ecran } from './ecrans'
 
 interface Props {
   nomBoutique: string
   ecran: Ecran
   onChoisir: (e: Ecran) => void
+  patron: boolean // un caissier ne voit pas les écrans réservés au patron
+  utilisateur?: string // la personne connectée (si les profils sont actifs)
+  onVerrouiller: () => void
 }
 
 // La navigation de l'application :
 // - sur téléphone : une barre d'onglets en bas de l'écran (4 écrans + « Plus ») ;
 // - sur ordinateur : un menu vertical à gauche avec tous les écrans.
-export default function Navigation({ nomBoutique, ecran, onChoisir }: Props) {
+export default function Navigation({ nomBoutique, ecran, onChoisir, patron, utilisateur, onVerrouiller }: Props) {
+  const ecrans = patron ? ECRANS : ECRANS.filter((e) => !ECRANS_PATRON.includes(e.id))
   const [plusOuvert, setPlusOuvert] = useState(false)
   const choisir = (e: Ecran) => { setPlusOuvert(false); onChoisir(e) }
   const dansPlus = !PRINCIPAUX.includes(ecran)
@@ -35,17 +39,27 @@ export default function Navigation({ nomBoutique, ecran, onChoisir }: Props) {
           <strong>{nomBoutique}</strong>
           <small>{actuel.nom}</small>
         </div>
+        {utilisateur && (
+          <button className="bouton-utilisateur" onClick={onVerrouiller} title="Verrouiller et changer de personne">
+            <span>{utilisateur}</span><Lock size={16} />
+          </button>
+        )}
       </header>
 
       {/* Ordinateur : menu à gauche */}
       <nav className="menu-cote" aria-label="Menu principal">
         <div className="menu-cote-tete"><img className="logo" src={LOGO} alt="" /><strong>{nomBoutique}</strong></div>
-        {ECRANS.map((e) => (
+        {ecrans.map((e) => (
           <button key={e.id} className={ecran === e.id ? 'actif' : ''} aria-current={ecran === e.id ? 'page' : undefined} onClick={() => choisir(e.id)}>
             <e.icone size={20} strokeWidth={ecran === e.id ? 2.4 : 1.9} />
             <span>{e.nom}</span>
           </button>
         ))}
+        {utilisateur && (
+          <button className="menu-cote-utilisateur" onClick={onVerrouiller}>
+            <Lock size={18} /><span>{utilisateur} · Verrouiller</span>
+          </button>
+        )}
       </nav>
 
       {/* Téléphone : barre d'onglets en bas */}
@@ -74,7 +88,7 @@ export default function Navigation({ nomBoutique, ecran, onChoisir }: Props) {
               <button className="icone-seule" onClick={() => setPlusOuvert(false)} aria-label="Fermer"><X size={20} /></button>
             </div>
             <div className="grille-ecrans">
-              {ECRANS.map((e) => (
+              {ecrans.map((e) => (
                 <button key={e.id} className={ecran === e.id ? 'actif' : ''} onClick={() => choisir(e.id)}>
                   <span className="pastille"><e.icone size={22} /></span>
                   <strong>{e.nom}</strong>

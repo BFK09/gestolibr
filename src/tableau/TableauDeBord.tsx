@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { debutDuJour, etatDuStock, resumePeriode, ventesSeptJours } from '../db/statistiques'
 import { fcfa } from '../outils/format'
+import { useDroits } from '../profils/session'
+import AccueilCaissier from './AccueilCaissier'
 
 type Periode = 'jour' | 'semaine' | 'mois'
 const NOMS: Record<Periode, string> = { jour: "Aujourd'hui", semaine: '7 derniers jours', mois: 'Ce mois-ci' }
@@ -15,7 +17,13 @@ function bornes(p: Periode) {
   return [debut.toISOString(), fin.toISOString()] as const
 }
 
+// Le patron voit tous les chiffres ; un caissier voit seulement ses ventes du jour.
 export default function TableauDeBord({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
+  const { patron } = useDroits()
+  return patron ? <TableauPatron onVoirCatalogue={onVoirCatalogue} /> : <AccueilCaissier />
+}
+
+function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
   const [periode, setPeriode] = useState<Periode>('jour')
   const resume = useLiveQuery(() => resumePeriode(...bornes(periode)), [periode])
   const jours = useLiveQuery(() => ventesSeptJours(), [])

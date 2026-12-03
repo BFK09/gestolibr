@@ -7,11 +7,14 @@ import { MessageCircle } from 'lucide-react'
 import type { Client, Encaissement } from '../db/types'
 import { fcfa, lireEntier } from '../outils/format'
 import { monnaie } from '../outils/pays'
+import { useDroits } from '../profils/session'
 
 interface Props { clientId: string; onFermer: () => void }
 
 // Fiche d'un client : ses coordonnées, sa dette, son historique, et les remboursements.
 export default function FicheClient({ clientId, onFermer }: Props) {
+  // Le plafond de crédit est réglé par le patron seulement.
+  const { patron } = useDroits()
   const estNouveau = clientId === 'nouveau'
   const [saisie, setSaisie] = useState({ nom: '', type: 'particulier' as Client['type'], telephone: '', plafond: '', note: '' })
   const [erreur, setErreur] = useState('')
@@ -142,7 +145,7 @@ export default function FicheClient({ clientId, onFermer }: Props) {
           </label>
           <label>Téléphone<input inputMode="tel" value={saisie.telephone} onChange={(e) => setSaisie({ ...saisie, telephone: e.target.value })} /></label>
         </div>
-        <label>Plafond de crédit ({monnaie()}, vide = sans limite)<input inputMode="numeric" value={saisie.plafond} onChange={(e) => setSaisie({ ...saisie, plafond: e.target.value })} /></label>
+        {patron && <label>Plafond de crédit ({monnaie()}, vide = sans limite)<input inputMode="numeric" value={saisie.plafond} onChange={(e) => setSaisie({ ...saisie, plafond: e.target.value })} /></label>}
         <label>Note<input value={saisie.note} onChange={(e) => setSaisie({ ...saisie, note: e.target.value })} placeholder="ex. paie en fin de mois" /></label>
         <div className="boutons gauche"><button className="principal" onClick={enregistrer}>Enregistrer</button></div>
       </div>

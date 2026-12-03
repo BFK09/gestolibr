@@ -7,6 +7,8 @@ import { fcfa } from '../outils/format'
 import type { LignePanier } from './Caisse'
 import { ouvrirWhatsApp } from '../outils/whatsapp'
 import { MessageCircle, Printer } from 'lucide-react'
+import { useDroits } from '../profils/session'
+import DemandePatron from '../profils/DemandePatron'
 
 interface Props {
   venteId: string
@@ -22,6 +24,9 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
   const [retour, setRetour] = useState<Record<string, string> | null>(null) // articleId → quantité tapée
   const [modeRetour, setModeRetour] = useState('')
   const [erreur, setErreur] = useState('')
+  // Un caissier a besoin du PIN du patron pour annuler ou faire un retour.
+  const { patron } = useDroits()
+  const [accord, setAccord] = useState<'annuler' | 'retour' | null>(null)
   const d = useLiveQuery(async () => {
     const vente = await db.ventes.get(venteId)
     const lignes = await db.lignesVente.where('venteId').equals(venteId).toArray()
@@ -105,6 +110,7 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
         {estRetour && <p className="ticket-annulation">RETOUR sur le ticket n° {original?.numero}</p>}
         <p>Ticket n° {vente.numero}<br />{new Date(vente.date).toLocaleString('fr-FR')}</p>
         {client && <p>Client : {client.nom}</p>}
+        {vente.vendeurNom && <p>Servi par : {vente.vendeurNom}</p>}
         <table>
           <tbody>
             {lignes.map((l) => (
@@ -127,6 +133,13 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
       </div>
 
       {erreur && <p className="erreurs">{erreur}</p>}
+      {accord && (
+        <DemandePatron
+          raison={accord === 'annuler' ? `Annuler le ticket n° ${vente.numero}` : `Retour d'articles sur le ticket n° ${vente.numero}`}
+          onFermer={() => setAccord(null)}
+          onAccord={() => { if (accord === 'annuler') setConfirmer(true); else setRetour({}); setAccord(null) }}
+        />
+      )}
 
       {retour ? (
         <div className="confirmation sans-impression">
@@ -171,8 +184,8 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
         <div className="boutons sans-impression">
           <button onClick={() => window.print()}><Printer size={18} /> Imprimer</button>
           <button onClick={() => ouvrirWhatsApp(texteTicket(), client?.telephone)}><MessageCircle size={18} /> WhatsApp</button>
-          {peutRetourner && <button onClick={() => { setErreur(''); setRetour({}) }}>Retour d'articles…</button>}
-          {peutRetourner && retours.length === 0 && <button className="danger" onClick={() => setConfirmer(true)}>Annuler ce ticket…</button>}
+          {peutRetourner && <button onClick={() => { setErreur(''); if (patron) setRetour({}); else setAccord('retour') }}>Retour d'articles…</button>}
+          {peutRetourner && retours.length === 0 && <button className="danger" onClick={() => (patron ? setConfirmer(true) : setAccord('annuler'))}>Annuler ce ticket…</button>}
           {onNouvelleVente && <button className="principal" onClick={onNouvelleVente}>Nouvelle vente</button>}
         </div>
       )}
