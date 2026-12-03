@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { debutDuJour, etatDuStock, resumePeriode, ventesSeptJours } from '../db/statistiques'
 import { fcfa } from '../outils/format'
+import Signature from '../navigation/Signature'
 
 type Periode = 'jour' | 'semaine' | 'mois'
 const NOMS: Record<Periode, string> = { jour: "Aujourd'hui", semaine: '7 derniers jours', mois: 'Ce mois-ci' }
@@ -122,6 +123,8 @@ export default function TableauDeBord({ onVoirCatalogue }: { onVoirCatalogue: ()
         )}
         <p className="info">Valeur du stock (au prix d'achat) : <strong>{fcfa(stock.valeurAchat)}</strong></p>
       </div>
+
+      <Signature />
     </section>
   )
 }

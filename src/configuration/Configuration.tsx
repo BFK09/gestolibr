@@ -1,3 +1,4 @@
+import Signature from '../navigation/Signature'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, nouvelId } from '../db/base'
@@ -192,6 +193,7 @@ export default function Configuration() {
           </label>
         </p>
       )}
+      {etape === 1 && <Signature contact />}
 
       {etape === 2 && (
         <>

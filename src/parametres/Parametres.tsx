@@ -4,6 +4,7 @@ import ListeSimple from './ListeSimple'
 import ModesPaiement from './ModesPaiement'
 import Reinitialiser from './Reinitialiser'
 import Affichage from './Affichage'
+import Signature from '../navigation/Signature'
 import { db, nouvelId } from '../db/base'
 
 type Section = 'identite' | 'affichage' | 'categories' | 'modes' | 'fournisseurs' | 'reinitialiser'
@@ -60,6 +61,8 @@ export default function Parametres() {
         />
       )}
       {section === 'reinitialiser' && <Reinitialiser />}
+
+      <Signature contact />
     </section>
   )
 }
