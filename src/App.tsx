@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db/base'
 import Configuration from './configuration/Configuration'
@@ -17,7 +17,7 @@ import Navigation from './navigation/Navigation'
 import { definirPays } from './outils/pays'
 import { ECRANS_PATRON, type Ecran } from './navigation/ecrans'
 import Connexion from './profils/Connexion'
-import { DroitsContexte, ouvrirSession, useProfilCourant } from './profils/session'
+import { DroitsContexte, ouvrirSession, profilCourant, useProfilCourant } from './profils/session'
 
 // Le composant principal : la navigation, puis l'écran choisi.
 function App() {
@@ -32,12 +32,23 @@ function App() {
 
   // La personne connectée doit toujours exister et être active (sinon : retour à l'écran « Qui es-tu ? »).
   // Cela couvre aussi une restauration de sauvegarde qui change les profils.
+  // On ne vérifie que quand la liste des profils change (pas à l'ouverture de session) : juste après
+  // l'activation, la liste peut ne pas encore contenir le nouveau patron, et il ne faut pas le déconnecter.
   useEffect(() => {
-    if (!profils || !profil) return
-    const a_jour = profils.find((p) => p.id === profil.id && p.actif)
-    if (!actifs || !a_jour) ouvrirSession(null)
-    else if (a_jour !== profil && (a_jour.nom !== profil.nom || a_jour.role !== profil.role || a_jour.pinHash !== profil.pinHash)) ouvrirSession(a_jour)
-  }, [profils, profil, actifs])
+    const p = profilCourant()
+    if (!profils || !p) return
+    const a_jour = profils.find((x) => x.id === p.id && x.actif)
+    if (!a_jour) ouvrirSession(null)
+    else if (a_jour.nom !== p.nom || a_jour.role !== p.role || a_jour.pinHash !== p.pinHash) ouvrirSession(a_jour)
+  }, [profils])
+
+  // Si les profils passent d'actifs à inactifs (désactivation, restauration), on ferme la session.
+  const avant = useRef<boolean | null>(null)
+  useEffect(() => {
+    if (boutique === undefined) return
+    if (avant.current && !actifs) ouvrirSession(null)
+    avant.current = actifs
+  }, [boutique, actifs])
 
   // Verrouillage après quelques minutes sans toucher l'application.
   const minutes = boutique?.verrouMinutes ?? 10

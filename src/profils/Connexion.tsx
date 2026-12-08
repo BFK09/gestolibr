@@ -4,6 +4,7 @@ import type { Profil } from '../db/types'
 import ChampPin from './ChampPin'
 import { attenteRestante, codeSecoursCorrect, enregistrerCodeSecours, essayerPin, noterEchec, noterSucces, nouveauCodeSecours, nouveauPin } from './pin'
 import { ouvrirSession } from './session'
+import Signature from '../navigation/Signature'
 import { UserRound } from 'lucide-react'
 
 const LOGO = `${import.meta.env.BASE_URL}icone.svg`
@@ -85,8 +86,9 @@ export default function Connexion({ nomBoutique, profils }: { nomBoutique: strin
             <p className="connexion-question">PIN oublié</p>
             <p className="info">Tape le code de secours de 8 caractères noté quand tu as créé ton PIN.</p>
             <input className="champ-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="XXXX-XXXX" autoFocus autoCapitalize="characters" />
-            {erreur && <p className="erreurs">{erreur}</p>}
-            {attente > 0 && <p className="info">Réessaie dans {attente} s.</p>}
+            {attente > 0
+              ? <p className="erreurs">Trop d'erreurs. Réessaie dans {attente} s.</p>
+              : erreur && <p className="erreurs">{erreur}</p>}
             <div className="boutons">
               <button onClick={() => { setOubli(null); setErreur('') }}>Retour</button>
               <button className="principal" onClick={verifierCode} disabled={attente > 0}>Vérifier</button>
@@ -101,8 +103,9 @@ export default function Connexion({ nomBoutique, profils }: { nomBoutique: strin
         ) : (
           <>
             <p className="connexion-question">Bonjour {choisi.nom}, tape ton PIN</p>
-            {erreur && <p className="erreurs">{erreur}</p>}
-            {attente > 0 && <p className="info">Réessaie dans {attente} s.</p>}
+            {attente > 0
+              ? <p className="erreurs">Trop d'erreurs. Réessaie dans {attente} s.</p>
+              : erreur && <p className="erreurs">{erreur}</p>}
             <ChampPin onValider={valider} desactive={attente > 0} />
             <div className="connexion-liens">
               {actifs.length > 1 && <button onClick={() => { setChoisi(null); setErreur('') }}>Changer de personne</button>}
@@ -113,6 +116,7 @@ export default function Connexion({ nomBoutique, profils }: { nomBoutique: strin
           </>
         )}
       </div>
+      <Signature contact />
     </div>
   )
 }

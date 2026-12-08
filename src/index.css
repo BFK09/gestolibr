@@ -435,3 +435,10 @@ button svg { vertical-align: -4px; }
 .profils { display: flex; flex-direction: column; gap: 12px; }
 .demande-patron { align-items: center; text-align: center; max-width: 360px; }
 @media (min-width: 900px) { .bouton-utilisateur { display: none; } }
+
+/* Insigne BFK-TECH sous l'écran « Qui es-tu ? » (fond bleu : textes clairs) */
+.connexion { flex-direction: column; }
+.connexion .signature { margin: 20px auto 0; color: rgba(255, 255, 255, 0.8); }
+.connexion .signature-titre::before { background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4)); }
+.connexion .signature-titre::after { background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.4)); }
+.connexion .signature-marque { color: var(--doux); }
