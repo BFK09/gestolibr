@@ -8,11 +8,12 @@ import Signature from '../navigation/Signature'
 import Profils from './Profils'
 import CategoriesDepenses from './CategoriesDepenses'
 import Rentree from './Rentree'
+import Imprimante from './Imprimante'
 import { db, nouvelId } from '../db/base'
 
-type Section = 'identite' | 'profils' | 'affichage' | 'categories' | 'depenses' | 'rentree' | 'modes' | 'fournisseurs' | 'reinitialiser'
+type Section = 'identite' | 'profils' | 'affichage' | 'categories' | 'depenses' | 'rentree' | 'imprimante' | 'modes' | 'fournisseurs' | 'reinitialiser'
 const NOMS: Record<Section, string> = {
-  identite: 'Librairie', profils: 'Profils', affichage: 'Affichage', categories: 'Catégories', depenses: 'Dépenses', rentree: 'Rentrée', modes: 'Modes de paiement', fournisseurs: 'Fournisseurs', reinitialiser: 'Réinitialiser',
+  identite: 'Librairie', profils: 'Profils', affichage: 'Affichage', categories: 'Catégories', depenses: 'Dépenses', rentree: 'Rentrée', imprimante: 'Imprimante', modes: 'Modes de paiement', fournisseurs: 'Fournisseurs', reinitialiser: 'Réinitialiser',
 }
 
 // Écran Paramètres : tout ce qu'on règle une fois et qu'on modifie rarement.
@@ -29,6 +30,7 @@ export default function Parametres() {
       {section === 'identite' && <Identite />}
       {section === 'profils' && <Profils />}
       {section === 'affichage' && <Affichage />}
+      {section === 'imprimante' && <Imprimante />}
       {section === 'categories' && (
         <ListeSimple
           titre="Catégories"

@@ -22,6 +22,7 @@ export interface Boutique {
   rentreeDebut?: string
   rentreeFin?: string
   rentreesSaisies?: Record<string, number> // chiffre d'affaires d'une rentrée passée, saisi à la main (année → montant)
+  imprimanteLargeur?: 32 | 48 // mini imprimante Bluetooth par RawBT : 32 caractères (58 mm) ou 48 (80 mm) ; vide = pas d'imprimante
   bilanTelephone?: string // numéro WhatsApp qui reçoit le bilan du jour et de la semaine (vide : WhatsApp demande à qui)
 }
 

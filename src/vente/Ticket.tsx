@@ -6,7 +6,9 @@ import { lireEntier } from '../outils/format'
 import { fcfa } from '../outils/format'
 import type { LignePanier } from './Caisse'
 import { ouvrirWhatsApp } from '../outils/whatsapp'
-import { MessageCircle, Printer } from 'lucide-react'
+import { MessageCircle, Printer, ReceiptText } from 'lucide-react'
+import { imprimerRawBT } from '../outils/imprimante'
+import { lignesTicket } from './ticketImprime'
 import { useDroits } from '../profils/session'
 import DemandePatron from '../profils/DemandePatron'
 
@@ -182,6 +184,12 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
         </div>
       ) : (
         <div className="boutons sans-impression">
+          {boutique?.imprimanteLargeur && (
+            <button className="principal" onClick={() => imprimerRawBT(lignesTicket({ boutique, vente, lignes, encaissements, modes, client,
+              titre: estAnnulation ? `ANNULATION du ticket n° ${original?.numero}` : estRetour ? `RETOUR sur le ticket n° ${original?.numero}` : undefined }, boutique.imprimanteLargeur!), boutique.imprimanteLargeur!)}>
+              <ReceiptText size={18} /> Mini imprimante
+            </button>
+          )}
           <button onClick={() => window.print()}><Printer size={18} /> Imprimer</button>
           <button onClick={() => ouvrirWhatsApp(texteTicket(), vente.telephone ?? client?.telephone)}><MessageCircle size={18} /> WhatsApp</button>
           {peutRetourner && <button onClick={() => { setErreur(''); if (patron) setRetour({}); else setAccord('retour') }}>Retour d'articles…</button>}

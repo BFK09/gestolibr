@@ -486,3 +486,10 @@ button svg { vertical-align: -4px; }
 .carte-bilan.a-envoyer { border-left: 4px solid #25d366; }
 .carte-bilan .rappel { color: var(--texte); font-weight: 600; }
 .apercu-bilan { white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; background: var(--fond); border-radius: 10px; padding: 10px 12px; margin: 6px 0; max-height: 360px; overflow: auto; }
+
+/* Mini imprimante (Réglages > Imprimante) */
+.choix-imprimante { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.choix-imprimante label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.choix-imprimante input { width: auto; }
+.etapes-imprimante { padding-left: 20px; margin: 6px 0 10px; line-height: 1.45; }
+.apercu-ticket { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; background: #fff; color: #111; border: 1px dashed var(--bord); border-radius: 6px; padding: 10px 1ch; max-width: 100%; overflow-x: auto; white-space: pre; }
