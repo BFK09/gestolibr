@@ -19,7 +19,7 @@ npm run build    # fabrique la version finale dans le dossier dist
 - `src/App.tsx` : l'écran principal : la navigation, puis l'écran choisi.
 - `src/navigation/` : le menu. Sur téléphone, une barre en bas (Vente, Accueil, Catalogue, Clients, Plus) ; sur ordinateur, un menu à gauche. `ecrans.ts` liste les écrans, leurs icônes (bibliothèque lucide-react) et ceux du menu du bas.
 - `src/db/types.ts` : la forme de chaque table (article, vente, ligne de vente, encaissement, achat, mouvement de stock, inventaire, liste scolaire…).
-- `src/db/base.ts` : la base locale Dexie (version 5 du plan), ses 16 tables et les champs sur lesquels on cherche.
+- `src/db/base.ts` : la base locale Dexie (version 7 du plan), ses 19 tables et les champs sur lesquels on cherche.
 - `src/db/depart.ts` : au tout premier lancement, lit le CSV et crée les catégories, les 111 articles et les 3 modes de paiement.
 - `src/db/stock.ts` : calcule le stock de chaque article en additionnant le journal des mouvements.
 - `src/catalogue/Catalogue.tsx` : l'écran Catalogue (liste, recherche, filtres par catégorie, sans prix, inactifs).
@@ -46,7 +46,7 @@ npm run build    # fabrique la version finale dans le dossier dist
 - `src/db/rapports.ts` : prépare le journal des mouvements (avec le document d'origine) et l'état du stock.
 - `src/rapports/` : l'écran Rapports (mouvements par période, état du stock, feuille de comptage), imprimable en PDF ; `periodes.ts` calcule les dates des périodes.
 - `src/db/clients.ts`, `src/clients/` : crédits clients (dette = achats à crédit − remboursements), remboursement avec reçu imprimable, historique du compte, plafond de crédit.
-- `src/parametres/` : l'écran Paramètres (identité de la librairie, catégories, fournisseurs, modes de paiement, réinitialisation avec sauvegarde automatique avant d'effacer).
+- `src/parametres/` : l'écran Paramètres (identité de la librairie, profils, affichage, catégories, dépenses, rentrée, modes de paiement, fournisseurs, réinitialisation avec sauvegarde automatique avant d'effacer).
 - Retours partiels : `retournerArticles` dans `src/db/vente.ts` (bouton « Retour d'articles… » sur le ticket) ; rembourse en espèces ou déduit de la dette.
 - `src/stock/Pertes.tsx` et `enregistrerPerte` (`src/db/vente.ts`) : pertes et casse, avec un motif.
 - `src/db/listes.ts`, `src/listes/` : listes scolaires par école, classe et année ; copier une liste pour une autre classe ou l'année suivante ; à la caisse, « Ajouter une liste scolaire » remplit le panier.
@@ -60,6 +60,12 @@ npm run build    # fabrique la version finale dans le dossier dist
 - `src/outils/whatsapp.ts` : ouvre WhatsApp avec un message déjà écrit (ticket, rappel de crédit) ; un numéro tapé sans indicatif reçoit celui du pays de la librairie, un numéro avec + garde le sien.
 - Rappels de crédit : `debutDeLaDette` et `messageRelance` dans `src/db/clients.ts` ; filtre « À relancer » (plus de 30 jours) dans l'écran Clients, bouton « Rappel WhatsApp » dans la fiche du client.
 - `src/outils/affichage.ts` et `src/parametres/Affichage.tsx` : mode clair / sombre / automatique et taille du texte, propres à chaque appareil.
+- `src/profils/` et `src/parametres/Profils.tsx` : profils patron et caissier (désactivés par défaut). `pin.ts` : empreinte des PIN (jamais le PIN lui-même), attente d'une minute après 5 erreurs, code de secours ; `session.ts` : la personne connectée et ses droits (`useDroits`) ; `Connexion.tsx` : l'écran « Qui es-tu ? » ; `DemandePatron.tsx` : le PIN du patron pour une annulation ou un retour demandé par un caissier. Les écrans réservés au patron sont dans `ECRANS_PATRON` (`src/navigation/ecrans.ts`) ; chaque ticket garde `vendeurNom`.
+- `src/tableau/AccueilCaissier.tsx` : l'accueil du caissier (ses ventes du jour, sans marge).
+- `src/db/depenses.ts`, `src/depenses/Depenses.tsx`, `src/parametres/CategoriesDepenses.tsx` : les dépenses (loyer, salaires…), leurs catégories (« fixe » = reprise chaque mois) et le calcul du bénéfice net = marge − pertes (au coût moyen) − dépenses.
+- `src/rapports/RapportBenefice.tsx` : le rapport Bénéfice (PDF et Excel : bénéfice, dépenses, pertes).
+- `src/db/comparaisons.ts` : les comparaisons de l'accueil (même période d'avant, jusqu'à la même heure) et le bilan de la rentrée (cette année contre l'an passé au même stade) ; `src/tableau/CarteRentree.tsx` et `src/parametres/Rentree.tsx` : la carte et ses réglages (dates, rentrée passée saisie à la main).
+- `src/navigation/Signature.tsx` : l'insigne « Conçu et développé par BFK-TECH ».
 - `src/outils/texte.ts` : recherche sans tenir compte des accents.
 - `src/outils/format.ts` : affichage des montants en FCFA et lecture des nombres saisis.
 - `src/data/catalogue_depart.csv` : copie du catalogue de départ, incluse dans l'application pour marcher hors ligne.

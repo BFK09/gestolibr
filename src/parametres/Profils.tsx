@@ -56,6 +56,7 @@ export default function Profils() {
       })
       await enregistrerCodeSecours(code)
       ouvrirSession(patron)
+      setCode('') // le code est noté : il ne doit plus s'afficher
       setEtape(null)
       setMessage('Profils activés. Ajoute maintenant tes caissiers.')
     }

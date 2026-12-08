@@ -479,3 +479,4 @@ button svg { vertical-align: -4px; }
 .jour-mois select:first-child { flex: 0 0 72px; }
 .jour-mois select:last-child { flex: 1; }
 .rentree-reglages > strong:not(:first-child) { display: block; margin-top: 16px; }
+@media (max-width: 520px) { .dates-rentree { grid-template-columns: 1fr; } }

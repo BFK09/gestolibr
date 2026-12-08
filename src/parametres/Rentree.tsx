@@ -69,7 +69,7 @@ export default function Rentree() {
       <p className="info">Pendant ces dates, l'Accueil montre une carte « Rentrée de cette année contre rentrée de l'an passé », au même stade, avec les articles qui se vendent le plus.</p>
       {message && <p className="succes">{message}</p>}
       {erreur && <p className="erreurs">{erreur}</p>}
-      <div className="deux">
+      <div className="deux dates-rentree">
         <JourMois titre="Début" valeur={debut} onChange={setDebut} />
         <JourMois titre="Fin" valeur={fin} onChange={setFin} />
       </div>
