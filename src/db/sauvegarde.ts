@@ -1,4 +1,5 @@
 import { db } from './base'
+import { categoriesDepensesDepart } from './depart'
 
 // Format du fichier de sauvegarde : un simple fichier texte JSON,
 // lisible et indépendant de l'appareil (téléphone, ordinateur…).
@@ -86,5 +87,7 @@ export async function restaurerBase(donnees: FichierSauvegarde) {
         actif: m.actif ?? true,
       })
     }
+    // Une sauvegarde d'avant les dépenses n'a pas leurs catégories : on remet celles de départ.
+    if ((await db.categoriesDepenses.count()) === 0) await db.categoriesDepenses.bulkAdd(categoriesDepensesDepart())
   })
 }

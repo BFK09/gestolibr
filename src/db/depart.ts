@@ -1,5 +1,5 @@
 import type { BaseLibrairie } from './base'
-import type { Article, Categorie, ModePaiement } from './types'
+import type { Article, Categorie, CategorieDepense, ModePaiement } from './types'
 // "?raw" : le fichier CSV est inclus tel quel dans l'application,
 // il est donc disponible même hors ligne.
 import catalogueCsv from '../data/catalogue_depart.csv?raw'
@@ -14,6 +14,14 @@ export function lireCatalogue(texte: string) {
     const [code, designation, categorie, unite] = ligne.split(';').map((c) => c.trim())
     return { code, designation, categorie, unite }
   })
+}
+
+// Les catégories de dépenses proposées au départ (modifiables dans Paramètres).
+export function categoriesDepensesDepart(): CategorieDepense[] {
+  return ([
+    ['Loyer', true], ['Électricité', false], ['Eau', false], ['Salaires', true], ['Transport', false],
+    ['Internet et crédit téléphone', false], ['Autre', false],
+  ] as const).map(([nom, fixe]) => ({ id: crypto.randomUUID(), nom, fixe }))
 }
 
 // Remplit la base au premier lancement : catégories, articles, modes de paiement.
@@ -53,4 +61,5 @@ export async function chargerDonneesDeDepart(db: BaseLibrairie) {
   await db.categories.bulkAdd([...categories.values()])
   await db.articles.bulkAdd(articles)
   await db.modesPaiement.bulkAdd(modes)
+  await db.categoriesDepenses.bulkAdd(categoriesDepensesDepart())
 }

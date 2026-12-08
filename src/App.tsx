@@ -9,6 +9,7 @@ import Stock from './stock/Stock'
 import Sauvegarde from './sauvegarde/Sauvegarde'
 import RappelSauvegarde from './sauvegarde/RappelSauvegarde'
 import TableauDeBord from './tableau/TableauDeBord'
+import Depenses from './depenses/Depenses'
 import Rapports from './rapports/Rapports'
 import Clients from './clients/Clients'
 import Parametres from './parametres/Parametres'
@@ -98,6 +99,7 @@ function App() {
         {ecran === 'catalogue' && <Catalogue />}
         {ecran === 'reception' && <Reception />}
         {ecran === 'inventaire' && <Stock />}
+        {ecran === 'depenses' && <Depenses />}
         {ecran === 'clients' && <Clients />}
         {ecran === 'listes' && <ListesScolaires />}
         {ecran === 'rapports' && <Rapports />}

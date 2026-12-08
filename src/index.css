@@ -442,3 +442,22 @@ button svg { vertical-align: -4px; }
 .connexion .signature-titre::before { background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4)); }
 .connexion .signature-titre::after { background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.4)); }
 .connexion .signature-marque { color: var(--doux); }
+
+/* ---------- Dépenses et bénéfice net ---------- */
+.tuile-benefice strong { color: var(--vert, #15803d); }
+.tuile-benefice.negatif strong { color: var(--rouge); }
+.choix-mois { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 8px; }
+.choix-mois strong { text-transform: capitalize; font-size: 1.05rem; }
+.choix-mois button { min-width: 44px; }
+.liste-propositions { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.liste-propositions li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.liste-propositions .case span { display: flex; flex-direction: column; }
+.liste-propositions small { color: var(--doux); }
+.liste-propositions input.petit { width: 110px; text-align: right; }
+.rapport-benefice td.nombre, .rapport-benefice th.nombre { white-space: nowrap; }
+.rapport-benefice tr.total td { font-weight: 800; border-top: 2px solid var(--texte); }
+.rapport-benefice tr.sous td:first-child { padding-left: 24px; color: var(--doux); }
+.rapport-benefice tr.negatif td.nombre { color: var(--rouge); }
+.resume-ventes .positif strong { color: var(--vert); }
+.resume-ventes .negatif strong { color: var(--rouge); }
+.rapport-benefice h4 { margin: 16px 0 6px; }

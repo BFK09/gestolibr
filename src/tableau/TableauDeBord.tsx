@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { debutDuJour, etatDuStock, resumePeriode, ventesSeptJours } from '../db/statistiques'
+import { beneficePeriode } from '../db/depenses'
 import { fcfa } from '../outils/format'
 import Signature from '../navigation/Signature'
 import { useDroits } from '../profils/session'
@@ -27,9 +28,10 @@ export default function TableauDeBord({ onVoirCatalogue }: { onVoirCatalogue: ()
 function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
   const [periode, setPeriode] = useState<Periode>('jour')
   const resume = useLiveQuery(() => resumePeriode(...bornes(periode)), [periode])
+  const benef = useLiveQuery(() => beneficePeriode(...bornes(periode)), [periode])
   const jours = useLiveQuery(() => ventesSeptJours(), [])
   const stock = useLiveQuery(() => etatDuStock(), [])
-  if (!resume || !jours || !stock) return <p>Chargement…</p>
+  if (!resume || !benef || !jours || !stock) return <p>Chargement…</p>
 
   const max = Math.max(...jours.map((j) => j.montant), 1)
   const tauxMarge = resume.chiffreAffaires ? Math.round((resume.marge / resume.chiffreAffaires) * 100) : 0
@@ -47,6 +49,8 @@ function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
       <div className="tuiles">
         <div className="tuile"><small>Chiffre d'affaires</small><strong>{fcfa(resume.chiffreAffaires)}</strong></div>
         <div className="tuile"><small>Marge</small><strong>{fcfa(resume.marge)}</strong><small>{tauxMarge} % des ventes</small></div>
+        <div className="tuile"><small>Dépenses et pertes</small><strong>{fcfa(benef.depenses + benef.pertes)}</strong>{benef.pertes > 0 && <small>dont pertes {fcfa(benef.pertes)}</small>}</div>
+        <div className={`tuile tuile-benefice ${benef.beneficeNet < 0 ? 'negatif' : ''}`}><small>Bénéfice net</small><strong>{fcfa(benef.beneficeNet)}</strong><small>marge − dépenses − pertes</small></div>
         <div className="tuile"><small>Tickets</small><strong>{resume.tickets}</strong></div>
         <div className="tuile"><small>Panier moyen</small><strong>{fcfa(resume.panierMoyen)}</strong></div>
       </div>

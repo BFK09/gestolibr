@@ -35,6 +35,24 @@ export interface Categorie {
   nom: string
 }
 
+// Une catégorie de dépense (loyer, électricité…). « fixe » : revient chaque mois,
+// proposée par « Reprendre les dépenses du mois passé ».
+export interface CategorieDepense {
+  id: string
+  nom: string
+  fixe: boolean
+}
+
+// Une dépense de la librairie (pas un achat de marchandise : ceux-là passent par la Réception).
+export interface Depense {
+  id: string
+  date: string // ISO ; on enregistre midi du jour choisi, pour rester dans le bon jour
+  categorieId: string
+  montant: number
+  modePaiementId?: string
+  note?: string
+}
+
 export interface Fournisseur {
   id: string
   nom: string

@@ -1,6 +1,6 @@
-import { BookOpen, ChartColumn, ClipboardList, DatabaseBackup, LayoutDashboard, PackagePlus, Settings, ShoppingCart, Boxes, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChartColumn, ClipboardList, DatabaseBackup, LayoutDashboard, PackagePlus, Settings, ShoppingCart, Boxes, Users, Wallet, type LucideIcon } from 'lucide-react'
 
-export type Ecran = 'tableau' | 'vente' | 'catalogue' | 'reception' | 'inventaire' | 'clients' | 'listes' | 'rapports' | 'sauvegarde' | 'parametres'
+export type Ecran = 'tableau' | 'vente' | 'catalogue' | 'reception' | 'inventaire' | 'depenses' | 'clients' | 'listes' | 'rapports' | 'sauvegarde' | 'parametres'
 
 export interface InfoEcran { id: Ecran; nom: string; court: string; icone: LucideIcon; description: string }
 
@@ -12,6 +12,7 @@ export const ECRANS: InfoEcran[] = [
   { id: 'clients', nom: 'Clients', court: 'Clients', icone: Users, description: 'Crédits et remboursements' },
   { id: 'reception', nom: 'Réception', court: 'Réception', icone: PackagePlus, description: 'Marchandise reçue' },
   { id: 'inventaire', nom: 'Stock', court: 'Stock', icone: Boxes, description: 'Inventaire, pertes et casse' },
+  { id: 'depenses', nom: 'Dépenses', court: 'Dépenses', icone: Wallet, description: 'Loyer, salaires, factures' },
   { id: 'listes', nom: 'Listes scolaires', court: 'Listes', icone: ClipboardList, description: 'Listes par école et classe' },
   { id: 'rapports', nom: 'Rapports', court: 'Rapports', icone: ChartColumn, description: 'Ventes, mouvements, PDF, Excel' },
   { id: 'sauvegarde', nom: 'Sauvegarde', court: 'Sauvegarde', icone: DatabaseBackup, description: 'Sauvegarder, restaurer' },
@@ -22,6 +23,6 @@ export const ECRANS: InfoEcran[] = [
 export const PRINCIPAUX: Ecran[] = ['vente', 'tableau', 'catalogue', 'clients']
 
 // Les écrans réservés au patron quand les profils sont actifs.
-export const ECRANS_PATRON: Ecran[] = ['reception', 'inventaire', 'rapports', 'parametres']
+export const ECRANS_PATRON: Ecran[] = ['reception', 'inventaire', 'depenses', 'rapports', 'parametres']
 
 export const infoEcran = (id: Ecran) => ECRANS.find((e) => e.id === id)!

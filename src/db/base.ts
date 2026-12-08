@@ -1,10 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
-  Achat, Article, Boutique, Categorie, Client, Encaissement, Fournisseur, Inventaire,
+  Achat, Article, Boutique, Categorie, CategorieDepense, Client, Depense, Encaissement, Fournisseur, Inventaire,
   LigneAchat, LigneInventaire, LigneListeScolaire, LigneVente, ListeScolaire,
   ModePaiement, MouvementStock, Profil, Vente,
 } from './types'
-import { chargerDonneesDeDepart } from './depart'
+import { categoriesDepensesDepart, chargerDonneesDeDepart } from './depart'
 
 // La base de données locale, enregistrée dans le navigateur (IndexedDB).
 // Elle reste sur l'appareil et fonctionne sans internet.
@@ -26,6 +26,8 @@ export class BaseLibrairie extends Dexie {
   listesScolaires!: EntityTable<ListeScolaire, 'id'>
   lignesListeScolaire!: EntityTable<LigneListeScolaire, 'id'>
   profils!: EntityTable<Profil, 'id'>
+  depenses!: EntityTable<Depense, 'id'>
+  categoriesDepenses!: EntityTable<CategorieDepense, 'id'>
 
   constructor() {
     super('librairie')
@@ -82,6 +84,11 @@ export class BaseLibrairie extends Dexie {
       profils: 'id, nom',
       ventes: 'id, &numero, date, clientId, annuleVenteId, retourVenteId, vendeurId',
     })
+
+    // Version 7 : les dépenses (loyer, salaires, factures…) et leurs catégories.
+    this.version(7)
+      .stores({ depenses: 'id, date, categorieId', categoriesDepenses: 'id, &nom' })
+      .upgrade((tx) => tx.table('categoriesDepenses').bulkAdd(categoriesDepensesDepart()))
 
     // "populate" ne s'exécute qu'une fois : à la toute première ouverture.
     this.on('populate', () => chargerDonneesDeDepart(this))
