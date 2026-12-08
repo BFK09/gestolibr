@@ -183,7 +183,7 @@ export default function Ticket({ venteId: venteIdDepart, onNouvelleVente, onRefa
       ) : (
         <div className="boutons sans-impression">
           <button onClick={() => window.print()}><Printer size={18} /> Imprimer</button>
-          <button onClick={() => ouvrirWhatsApp(texteTicket(), client?.telephone)}><MessageCircle size={18} /> WhatsApp</button>
+          <button onClick={() => ouvrirWhatsApp(texteTicket(), vente.telephone ?? client?.telephone)}><MessageCircle size={18} /> WhatsApp</button>
           {peutRetourner && <button onClick={() => { setErreur(''); if (patron) setRetour({}); else setAccord('retour') }}>Retour d'articles…</button>}
           {peutRetourner && retours.length === 0 && <button className="danger" onClick={() => (patron ? setConfirmer(true) : setAccord('annuler'))}>Annuler ce ticket…</button>}
           {onNouvelleVente && <button className="principal" onClick={onNouvelleVente}>Nouvelle vente</button>}

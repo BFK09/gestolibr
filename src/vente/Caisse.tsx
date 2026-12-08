@@ -241,7 +241,8 @@ export default function Caisse({ panierDepart, onRefaire }: Props) {
             </label>
             <label>
               Téléphone
-              <input inputMode="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} />
+              <input inputMode="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)}
+                placeholder={clients.find((c) => c.nom.toLowerCase() === client.trim().toLowerCase())?.telephone ?? 'Pour envoyer le reçu sur WhatsApp'} />
             </label>
           </div>
         </div>

@@ -110,6 +110,7 @@ export interface Vente {
   retourVenteId?: string // rempli seulement sur un ticket de retour (une partie des articles rapportés)
   vendeurId?: string // la personne connectée qui a fait le ticket (si les profils sont actifs)
   vendeurNom?: string // son nom, copié au moment du ticket
+  telephone?: string // numéro tapé à la caisse : le reçu WhatsApp part vers lui, même sans nom de client
 }
 
 // Valeurs figées : prix, coût et catégorie sont copiés au moment de la vente.

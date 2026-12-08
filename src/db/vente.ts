@@ -53,11 +53,14 @@ export async function enregistrerVente(v: NouvelleVente): Promise<string> {
       let clientId: string | undefined
       const nom = v.clientNom?.trim()
       if (aCredit && !nom) throw new Error('Un paiement à crédit demande le nom du client.')
+      const telephone = v.clientTelephone?.trim() || undefined
       if (nom) {
         const existant = (await db.clients.toArray()).find((c) => c.nom.toLowerCase() === nom.toLowerCase())
         clientId = existant?.id ?? (await db.clients.add({
-          id: nouvelId(), nom, type: 'particulier', telephone: v.clientTelephone?.trim() || undefined, plafondCredit: 0,
+          id: nouvelId(), nom, type: 'particulier', telephone, plafondCredit: 0,
         }))
+        // Un client connu sans numéro : on garde celui tapé à la caisse sur sa fiche.
+        if (existant && !existant.telephone && telephone) await db.clients.update(existant.id, { telephone })
         // Le plafond de crédit : la nouvelle dette ne doit pas le dépasser (0 = pas de limite).
         if (aCredit && existant && existant.plafondCredit > 0) {
           const dette = await detteClient(existant.id)
@@ -71,7 +74,7 @@ export async function enregistrerVente(v: NouvelleVente): Promise<string> {
       const dernier = await db.ventes.orderBy('numero').last()
       const venteId = nouvelId()
       const date = new Date().toISOString()
-      await db.ventes.add({ id: venteId, numero: (dernier?.numero ?? 0) + 1, date, clientId, total, ...signatureVendeur() })
+      await db.ventes.add({ id: venteId, numero: (dernier?.numero ?? 0) + 1, date, clientId, telephone, total, ...signatureVendeur() })
 
       // 5. Les lignes de vente et les sorties de stock (quantité négative).
       for (const { article, quantite } of lignes) {
