@@ -14,7 +14,7 @@ export interface LigneImprimee {
 // Les mini imprimantes n'ont pas toutes les accents : on écrit en lettres simples, majuscules gardées.
 export function ascii(s: string) {
   return s
-    .replace(/[  ]/g, ' ')
+    .replace(/\s/g, " ")
     .replace(/n°\s?/g, 'No ').replace(/°/g, 'o').replace(/×/g, 'x').replace(/[«»]/g, '"').replace(/[’‘]/g, "'").replace(/[–—]/g, '-').replace(/€/g, 'EUR').replace(/œ/g, 'oe').replace(/Œ/g, 'OE')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^\x20-\x7e]/g, '?')
