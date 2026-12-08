@@ -480,3 +480,9 @@ button svg { vertical-align: -4px; }
 .jour-mois select:last-child { flex: 1; }
 .rentree-reglages > strong:not(:first-child) { display: block; margin-top: 16px; }
 @media (max-width: 520px) { .dates-rentree { grid-template-columns: 1fr; } }
+
+/* Bilan par WhatsApp (Accueil du patron) */
+.carte-bilan > strong { display: flex; align-items: center; gap: 6px; }
+.carte-bilan.a-envoyer { border-left: 4px solid #25d366; }
+.carte-bilan .rappel { color: var(--texte); font-weight: 600; }
+.apercu-bilan { white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; background: var(--fond); border-radius: 10px; padding: 10px 12px; margin: 6px 0; max-height: 360px; overflow: auto; }

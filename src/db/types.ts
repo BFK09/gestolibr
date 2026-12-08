@@ -22,6 +22,7 @@ export interface Boutique {
   rentreeDebut?: string
   rentreeFin?: string
   rentreesSaisies?: Record<string, number> // chiffre d'affaires d'une rentrée passée, saisi à la main (année → montant)
+  bilanTelephone?: string // numéro WhatsApp qui reçoit le bilan du jour et de la semaine (vide : WhatsApp demande à qui)
 }
 
 // Une personne qui utilise l'application. Le PIN n'est jamais enregistré : seulement son empreinte.

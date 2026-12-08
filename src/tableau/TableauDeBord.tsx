@@ -5,6 +5,7 @@ import { beneficePeriode } from '../db/depenses'
 import { db } from '../db/base'
 import { EXPLICATIONS, references, rentreeEnCours, RENTREE_PAR_DEFAUT, type Chiffres, type Reference } from '../db/comparaisons'
 import CarteRentree from './CarteRentree'
+import CarteBilan from './CarteBilan'
 import { fcfa } from '../outils/format'
 import Signature from '../navigation/Signature'
 import { useDroits } from '../profils/session'
@@ -67,6 +68,8 @@ function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
         <div className="tuile"><small>Panier moyen</small><strong>{fcfa(resume.panierMoyen)}</strong><Evolution refs={refs} cle="panierMoyen" valeur={resume.panierMoyen} /></div>
       </div>
       {refs.length > 0 && <p className="info">{EXPLICATIONS[periode]} <span className="evolution hausse">▲ mieux</span> <span className="evolution baisse">▼ moins bien</span></p>}
+
+      <CarteBilan telephone={boutique?.bilanTelephone} />
 
       <div className="carte">
         <strong>Encaissements par mode de paiement</strong>
