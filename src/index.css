@@ -461,3 +461,21 @@ button svg { vertical-align: -4px; }
 .resume-ventes .positif strong { color: var(--vert); }
 .resume-ventes .negatif strong { color: var(--rouge); }
 .rapport-benefice h4 { margin: 16px 0 6px; }
+
+/* ---------- Comparaisons (Accueil) ---------- */
+.evolutions { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.evolution { font-size: 0.74rem; line-height: 1.25; color: var(--doux); }
+.evolution b { font-size: 0.7rem; }
+.evolution.hausse b, .evolution.hausse { color: var(--vert); }
+.evolution.baisse b, .evolution.baisse { color: #b45309; }
+.carte-rentree { border-left: 4px solid #f59e0b; }
+.carte-rentree .rentree-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.carte-rentree .rentree-chiffres div { background: var(--fond); border-radius: 10px; padding: 8px 10px; }
+.carte-rentree .rentree-chiffres small { display: block; color: var(--doux); font-size: 0.78rem; }
+.carte-rentree .rentree-chiffres strong { font-size: 1.15rem; }
+.barre-progression { height: 8px; background: var(--bord); border-radius: 99px; overflow: hidden; margin: 4px 0; }
+.barre-progression span { display: block; height: 100%; background: #f59e0b; }
+.jour-mois { display: flex; gap: 6px; }
+.jour-mois select:first-child { flex: 0 0 72px; }
+.jour-mois select:last-child { flex: 1; }
+.rentree-reglages > strong:not(:first-child) { display: block; margin-top: 16px; }

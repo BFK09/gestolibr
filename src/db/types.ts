@@ -18,6 +18,10 @@ export interface Boutique {
   verrouMinutes?: number // verrouillage après X minutes sans utilisation (0 = jamais)
   secoursHash?: string // code de secours du patron (empreinte, jamais le code lui-même)
   secoursSel?: string
+  // La rentrée scolaire (MM-JJ), pour la comparer d'une année à l'autre. Par défaut 15 août – 15 octobre.
+  rentreeDebut?: string
+  rentreeFin?: string
+  rentreesSaisies?: Record<string, number> // chiffre d'affaires d'une rentrée passée, saisi à la main (année → montant)
 }
 
 // Une personne qui utilise l'application. Le PIN n'est jamais enregistré : seulement son empreinte.

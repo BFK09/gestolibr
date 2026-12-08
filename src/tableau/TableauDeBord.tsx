@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { debutDuJour, etatDuStock, resumePeriode, ventesSeptJours } from '../db/statistiques'
 import { beneficePeriode } from '../db/depenses'
+import { db } from '../db/base'
+import { EXPLICATIONS, references, rentreeEnCours, RENTREE_PAR_DEFAUT, type Chiffres, type Reference } from '../db/comparaisons'
+import CarteRentree from './CarteRentree'
 import { fcfa } from '../outils/format'
 import Signature from '../navigation/Signature'
 import { useDroits } from '../profils/session'
@@ -29,9 +32,11 @@ function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
   const [periode, setPeriode] = useState<Periode>('jour')
   const resume = useLiveQuery(() => resumePeriode(...bornes(periode)), [periode])
   const benef = useLiveQuery(() => beneficePeriode(...bornes(periode)), [periode])
+  const refs = useLiveQuery(() => references(periode, new Date(bornes(periode)[0])), [periode])
+  const boutique = useLiveQuery(() => db.boutique.get('principale'), [])
   const jours = useLiveQuery(() => ventesSeptJours(), [])
   const stock = useLiveQuery(() => etatDuStock(), [])
-  if (!resume || !benef || !jours || !stock) return <p>Chargement…</p>
+  if (!resume || !benef || !refs || !jours || !stock) return <p>Chargement…</p>
 
   const max = Math.max(...jours.map((j) => j.montant), 1)
   const tauxMarge = resume.chiffreAffaires ? Math.round((resume.marge / resume.chiffreAffaires) * 100) : 0
@@ -46,14 +51,22 @@ function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
         ))}
       </div>
 
+      {(() => {
+        const debut = boutique?.rentreeDebut ?? RENTREE_PAR_DEFAUT.debut
+        const fin = boutique?.rentreeFin ?? RENTREE_PAR_DEFAUT.fin
+        const r = rentreeEnCours(debut, fin)
+        return r && <CarteRentree annee={r.annee} debut={debut} fin={fin} manuel={boutique?.rentreesSaisies} />
+      })()}
+
       <div className="tuiles">
-        <div className="tuile"><small>Chiffre d'affaires</small><strong>{fcfa(resume.chiffreAffaires)}</strong></div>
-        <div className="tuile"><small>Marge</small><strong>{fcfa(resume.marge)}</strong><small>{tauxMarge} % des ventes</small></div>
+        <div className="tuile"><small>Chiffre d'affaires</small><strong>{fcfa(resume.chiffreAffaires)}</strong><Evolution refs={refs} cle="chiffreAffaires" valeur={resume.chiffreAffaires} /></div>
+        <div className="tuile"><small>Marge</small><strong>{fcfa(resume.marge)}</strong><small>{tauxMarge} % des ventes</small><Evolution refs={refs} cle="marge" valeur={resume.marge} /></div>
         <div className="tuile"><small>Dépenses et pertes</small><strong>{fcfa(benef.depenses + benef.pertes)}</strong>{benef.pertes > 0 && <small>dont pertes {fcfa(benef.pertes)}</small>}</div>
-        <div className={`tuile tuile-benefice ${benef.beneficeNet < 0 ? 'negatif' : ''}`}><small>Bénéfice net</small><strong>{fcfa(benef.beneficeNet)}</strong><small>marge − dépenses − pertes</small></div>
-        <div className="tuile"><small>Tickets</small><strong>{resume.tickets}</strong></div>
-        <div className="tuile"><small>Panier moyen</small><strong>{fcfa(resume.panierMoyen)}</strong></div>
+        <div className={`tuile tuile-benefice ${benef.beneficeNet < 0 ? 'negatif' : ''}`}><small>Bénéfice net</small><strong>{fcfa(benef.beneficeNet)}</strong><small>marge − dépenses − pertes</small><Evolution refs={refs} cle="beneficeNet" valeur={benef.beneficeNet} /></div>
+        <div className="tuile"><small>Tickets</small><strong>{resume.tickets}</strong><Evolution refs={refs} cle="tickets" valeur={resume.tickets} nombre /></div>
+        <div className="tuile"><small>Panier moyen</small><strong>{fcfa(resume.panierMoyen)}</strong><Evolution refs={refs} cle="panierMoyen" valeur={resume.panierMoyen} /></div>
       </div>
+      {refs.length > 0 && <p className="info">{EXPLICATIONS[periode]} <span className="evolution hausse">▲ mieux</span> <span className="evolution baisse">▼ moins bien</span></p>}
 
       <div className="carte">
         <strong>Encaissements par mode de paiement</strong>
@@ -138,5 +151,26 @@ function TableauPatron({ onVoirCatalogue }: { onVoirCatalogue: () => void }) {
 
       <Signature />
     </section>
+  )
+}
+
+// Sous un chiffre : la flèche et l'écart avec la période de comparaison, avec le chiffre de référence écrit.
+function Evolution({ refs, cle, valeur, nombre }: { refs: Reference[]; cle: keyof Chiffres; valeur: number; nombre?: boolean }) {
+  return (
+    <span className="evolutions">
+      {refs.map((r) => {
+        const avant = r.chiffres[cle]
+        const ecart = valeur - avant
+        const sens = ecart > 0 ? 'hausse' : ecart < 0 ? 'baisse' : 'egal'
+        // Un pourcentage n'a de sens que si le chiffre de départ est positif.
+        const ratio = avant > 0 ? ecart / avant : 0
+        const pct = avant <= 0 ? '' : ratio >= 9 ? `× ${Math.round(valeur / avant)}` : `${ecart > 0 ? '+' : ''}${Math.round(ratio * 100)} %`
+        return (
+          <span key={r.libelle} className={`evolution ${sens}`}>
+            <b aria-hidden>{sens === 'hausse' ? '▲' : sens === 'baisse' ? '▼' : '='}</b> {pct}{pct && ' · '}{r.libelle} {nombre ? avant : fcfa(avant)}
+          </span>
+        )
+      })}
+    </span>
   )
 }
